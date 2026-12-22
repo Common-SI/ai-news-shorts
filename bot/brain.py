@@ -3,16 +3,18 @@ import json
 
 import anthropic
 
-from . import log
+from . import budget, log
 
 _client = None
 
 
-def _ask_json(cfg, system, user, max_tokens=4000):
+def _ask_json(cfg, system, user, max_tokens=4000, model=None):
     global _client
     _client = _client or anthropic.Anthropic()
-    msg = _client.messages.create(model=cfg["llm"]["model"], max_tokens=max_tokens, system=system,
+    model = model or cfg["llm"]["model"]
+    msg = _client.messages.create(model=model, max_tokens=max_tokens, system=system,
                                   messages=[{"role": "user", "content": user}])
+    budget.record_call(model, msg.usage)
     text = "".join(b.text for b in msg.content if b.type == "text")
     start, end = text.find("{"), text.rfind("}")
     if start < 0:
@@ -60,7 +62,8 @@ and educational. Return JSON only:
 {{"picks": [{{"index": <int>, "topic": "<short topic>", "format": "<format key>",
 "angle": "<the specific hook + what the viewer learns>", "background_query": "<Wikipedia search for the underlying tech/company>",
 "why": "<one line: why this will get views>"}}]}}"""
-    picks = _ask_json(cfg, SYSTEM_STRATEGIST.format(niche=cfg["channel"]["niche"]), user, 2000)["picks"]
+    picks = _ask_json(cfg, SYSTEM_STRATEGIST.format(niche=cfg["channel"]["niche"]), user, 2000,
+                      model=cfg["llm"].get("pick_model"))["picks"]
     log("picks:", [(p["topic"], p.get("format")) for p in picks])
     return picks
 

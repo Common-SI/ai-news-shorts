@@ -16,7 +16,7 @@ import pathlib
 import re
 import sys
 
-from bot import ROOT, brain, captions, footage, load_config, log, render, trends, viral_refs, voice
+from bot import ROOT, brain, budget, captions, footage, load_config, log, render, trends, viral_refs, voice
 
 HISTORY = ROOT / "data" / "history.json"
 
@@ -98,6 +98,17 @@ def main():
     args = ap.parse_args()
 
     cfg = load_config()
+    if not budget.guard(cfg):
+        return 0
+    made = False
+    try:
+        made = make_video(cfg, args)
+    finally:
+        budget.commit_spend(cfg, made)
+    return 0
+
+
+def make_video(cfg, args):
     history = load_history()
     is_long = args.format == "long"
     layout = cfg["video"]["long" if is_long else "short"]
@@ -174,6 +185,7 @@ def main():
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write(f"video_dir={work}\nvideo_id={vid_id}\n")
+    return True
 
 
 if __name__ == "__main__":

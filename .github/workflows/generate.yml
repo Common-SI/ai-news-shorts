@@ -2,12 +2,12 @@ name: Generate video
 
 on:
   schedule:
-    # 3 Shorts a day (times are UTC; Pacific = UTC-8)
-    - cron: "17 13 * * *"   # ~5:17 AM PT  → ready for a morning approval
-    - cron: "47 18 * * *"   # ~10:47 AM PT → lunchtime post
+    # 2 Shorts a day (times are UTC; Pacific = UTC-8)
+    - cron: "17 14 * * *"   # ~6:17 AM PT  → approve over breakfast
     - cron: "17 0 * * *"    # ~4:17 PM PT  → evening post (best Shorts/Reels hours)
-    # Weekly long-form recap every Saturday
-    - cron: "33 15 * * 6"   # ~7:33 AM PT Saturday
+    # More videos later? Add a line, e.g. "47 18 * * *" (~10:47 AM PT).
+    # Weekly 7-min recap (adds ~$1/month): uncomment the next line.
+    # - cron: "33 15 * * 6"   # ~7:33 AM PT Saturday
   workflow_dispatch:
     inputs:
       format:
@@ -59,18 +59,23 @@ jobs:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
           TOPIC: ${{ inputs.topic }}
           VIDEO_FORMAT: ${{ steps.fmt.outputs.format }}
+          GH_TOKEN: ${{ github.token }}
+          REPO_OWNER: ${{ github.repository_owner }}
         run: python generate.py --out out
 
       - name: Open review issue
+        if: steps.gen.outputs.video_dir != ''
         env:
           GH_TOKEN: ${{ github.token }}
           REPO_OWNER: ${{ github.repository_owner }}
         run: python tools/open_review.py "${{ steps.gen.outputs.video_dir }}"
 
-      - name: Save topic history
+      - name: Save topic history and spend
+        if: always()
         run: |
           git config user.name "shorts-bot"
           git config user.email "shorts-bot@users.noreply.github.com"
-          git add data/history.json data/viral_refs.json 2>/dev/null || git add data/history.json
-          git commit -m "history: ${{ steps.gen.outputs.video_id }}" || exit 0
+          git add data/history.json
+          git add data/spend.json data/viral_refs.json 2>/dev/null || true
+          git commit -m "history + spend: ${{ steps.gen.outputs.video_id || 'no video' }}" || exit 0
           git pull --rebase -q && git push -q

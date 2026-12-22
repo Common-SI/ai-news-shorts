@@ -1,9 +1,9 @@
 # AI • Tech • Education News Bot
 
-This bot runs a faceless **AI, tech and education news** channel. It makes **3 Shorts a day** plus a **weekly ~7-minute recap video**. Each video shares fresh news, teaches one thing, walks through a real-world example and makes a comparison. You approve each one from your phone, and it posts to **YouTube** (Shorts and long-form) and **Instagram Reels**.
+This bot runs a faceless **AI, tech and education news** channel. It's set up for **2 Shorts a day with a free AI voice, on a $6/month budget**. You can turn on a 3rd daily Short and a weekly ~7-minute recap later. Each video shares fresh news, teaches one thing, walks through a real-world example and makes a comparison. You approve each one from your phone, and it posts to **YouTube** (Shorts and long-form) and **Instagram Reels**.
 
 ```
- 3× daily (≈5 AM, 11 AM, 4 PM PT) + Saturday recap
+ 2× daily (≈6 AM and 4 PM PT)  · optional Saturday recap
    │
    ├─ 1. News ────── TechCrunch · The Verge · Ars Technica · MIT Tech Review · EdSurge
    │                 + Google News searches · Reddit · Hacker News · Google Trends  (last 36 h only)
@@ -45,7 +45,7 @@ This bot runs a faceless **AI, tech and education news** channel. It makes **3 S
 |---|---|
 | `ANTHROPIC_API_KEY` | console.anthropic.com → API Keys (add ~$10–15 of credit) |
 | `PEXELS_API_KEY` | pexels.com/api → free key |
-| `ELEVENLABS_API_KEY` | elevenlabs.io → Profile → API key. Optional: without it the bot uses a free voice |
+| `ELEVENLABS_API_KEY` | **Skip for now.** The bot uses a free voice. Add it later together with `voice.provider: elevenlabs` |
 | `YT_API_KEY` | Google Cloud (same project as step 3) → Credentials → **Create API key**, restricted to YouTube Data API v3. Turns on "learn from viral videos" |
 
 Add each one under **repo → Settings → Secrets and variables → Actions → New repository secret**.
@@ -109,6 +109,15 @@ The first weekly recap runs on the Saturday after you have at least 3 Shorts.
 - **Voice:** set `voice.elevenlabs_voice_id` to an energetic voice from your ElevenLabs Voice Library.
 - **Music:** drop royalty-free `.mp3` files into `assets/music/` (YouTube Audio Library is a good source).
 - **Font:** drop a bold `.ttf` (for example Montserrat ExtraBold) into `assets/fonts/` and set `captions.font` to its name.
+
+## 💰 Budget guard (on by default: $6/month)
+- Every Claude call's real token count is priced and added to `data/spend.json`.
+- At **80%** of the budget you get a **⚠️ Budget alert** issue on your phone.
+- At **100%** you get a **⛔ Budget reached** issue and the bot **pauses until the 1st of next month**.
+- Change it in `config.yaml → budget.monthly_usd`.
+- **Also set a hard cap:** in console.anthropic.com go to **Settings → Limits** and set a monthly spend limit of about $8. That way you can never be charged more, even if something goes wrong.
+
+Typical cost: about **$0.07 per Short** (Claude Haiku picks the story, Sonnet writes and fact-checks it), so roughly **$4–5/month** at 2 a day.
 
 ## Monthly cost (approximate)
 - **Claude API:** about 4 calls per Short and a few for the weekly video. Usually under $10 a month at 3 a day; watch usage in the Anthropic console.

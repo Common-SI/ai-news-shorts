@@ -63,11 +63,21 @@ content:
     - sexual content, gambling, crypto price predictions
 
 llm:
-  model: claude-sonnet-5-5
+  model: claude-sonnet-5-5        # writes + fact-checks scripts
+  pick_model: claude-haiku-5-5    # picks the story (cheap: reads ~180 headlines)
   fact_check: true
 
+# Spend guard: tracks real token usage, warns you at 80%, pauses at 100% until next month
+budget:
+  monthly_usd: 6
+  warn_at: 0.8
+  pause_when_over: true
+  prices_per_mtok:                # [input, output] USD per million tokens — update if Anthropic changes prices
+    claude-sonnet-5-5: [2.0, 10.0]
+    claude-haiku-5-5: [0.10, 0.50]
+
 voice:
-  provider: elevenlabs          # elevenlabs | edge   (edge = free fallback)
+  provider: edge                # edge = free · elevenlabs = premium (add ELEVENLABS_API_KEY)
   elevenlabs_voice_id: "21m00Tcm4TlvDq8ikWAM"   # pick an energetic voice from your ElevenLabs Voice Library
   elevenlabs_model: eleven_flash_v2_5
   edge_voice: en-US-AndrewMultilingualNeural
