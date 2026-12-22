@@ -4,6 +4,9 @@ import os
 
 import requests
 
+for _k in [k for k, v in os.environ.items() if v == "" and k.startswith(("ANTHROPIC_", "ELEVENLABS_", "YT_", "IG_"))]:
+    del os.environ[_k]
+
 ok = True
 
 
@@ -24,10 +27,13 @@ def need(var):
 
 
 def anthropic_():
-    r = requests.get("https://api.anthropic.com/v1/models", timeout=20,
-                     headers={"x-api-key": need("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01"})
-    r.raise_for_status()
-    return f"{len(r.json()['data'])} models available"
+    import anthropic
+    mode = "keyless sign-in" if os.environ.get("ANTHROPIC_IDENTITY_TOKEN_FILE") else "API key"
+    if mode == "API key":
+        need("ANTHROPIC_API_KEY")
+    msg = anthropic.Anthropic().messages.create(model="claude-haiku-5-5", max_tokens=5,
+                                                messages=[{"role": "user", "content": "Say OK"}])
+    return f"{mode} works (reply: {msg.content[0].text.strip()!r})"
 
 
 def pexels():

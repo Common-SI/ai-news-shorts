@@ -22,6 +22,7 @@ on:
 permissions:
   contents: write
   issues: write
+  id-token: write   # lets the job sign in to Claude without an API key
 
 concurrency:
   group: generate
@@ -31,6 +32,10 @@ jobs:
   generate:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    env:
+      ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID || 'fdrl_01NY4YnV1HR1fmCgtS6cknAn' }}
+      ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+      ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,6 +54,14 @@ jobs:
           else
             echo "format=${{ inputs.format || 'short' }}" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Sign in to Claude (keyless, workload identity federation)
+        if: vars.ANTHROPIC_SERVICE_ACCOUNT_ID != ''
+        run: |
+          curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
+            | jq -r .value > /tmp/gha-jwt
+          echo "ANTHROPIC_IDENTITY_TOKEN_FILE=/tmp/gha-jwt" >> "$GITHUB_ENV"
 
       - name: Make the video
         id: gen
