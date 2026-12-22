@@ -161,7 +161,7 @@ def make_video(cfg, args):
     if sources:
         desc += "\n\nSources:\n" + "\n".join(sources[:12 if is_long else 4])
     if credits:
-        desc += "\n\nFootage via Pexels: " + "; ".join(sorted(set(c.split(' (')[0] for c in credits)))[:600]
+        desc += "\n\nStock footage: " + "; ".join(sorted(set(c.split(' (')[0] for c in credits)))[:600]
     fmt = script.get("format") or pick.get("format")
     meta = {
         "id": vid_id, "kind": "long" if is_long else "short", "format": fmt,

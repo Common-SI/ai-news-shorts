@@ -37,10 +37,15 @@ def anthropic_():
 
 
 def pexels():
+    if os.environ.get("PIXABAY_API_KEY"):
+        r = requests.get("https://pixabay.com/api/videos/", timeout=20,
+                         params={"key": os.environ["PIXABAY_API_KEY"], "q": "technology", "per_page": 3})
+        r.raise_for_status()
+        return f"Pixabay works ({r.json().get('totalHits', 0)} 'technology' videos)"
     r = requests.get("https://api.pexels.com/videos/search", params={"query": "ocean", "per_page": 1},
                      headers={"Authorization": need("PEXELS_API_KEY")}, timeout=20)
     r.raise_for_status()
-    return "search works"
+    return "Pexels works"
 
 
 def eleven():
@@ -84,7 +89,7 @@ def instagram():
     return f"@{r.json()['username']} · publishing limit {lim.get('data', lim)}"
 
 
-for n, f in [("Anthropic (Claude)", anthropic_), ("Pexels", pexels), ("ElevenLabs", eleven),
+for n, f in [("Anthropic (Claude)", anthropic_), ("Stock footage", pexels), ("ElevenLabs", eleven),
              ("YouTube upload", youtube), ("YouTube API key (viral refs)", yt_api_key), ("Instagram", instagram)]:
     check(n, f)
 raise SystemExit(0 if ok else 1)
