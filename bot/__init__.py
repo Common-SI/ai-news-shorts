@@ -1,7 +1,12 @@
 import os
 
-for _k in [k for k, v in os.environ.items() if k.startswith(("ANTHROPIC_", "ELEVENLABS_", "YT_", "IG_")) and v == ""]:
-    del os.environ[_k]  # GitHub passes unset secrets/variables as empty strings
+for _k, _v in list(os.environ.items()):
+    if _k.startswith(("ANTHROPIC_", "ELEVENLABS_", "YT_", "IG_", "PIXABAY_", "PEXELS_")):
+        _v = _v.strip().strip('"').strip("'").strip()  # stray spaces/quotes from copy-paste
+        if _v:
+            os.environ[_k] = _v
+        else:
+            del os.environ[_k]  # GitHub passes unset secrets/variables as empty strings
 import pathlib
 import yaml
 

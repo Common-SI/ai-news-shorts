@@ -4,8 +4,13 @@ import os
 
 import requests
 
-for _k in [k for k, v in os.environ.items() if v == "" and k.startswith(("ANTHROPIC_", "ELEVENLABS_", "YT_", "IG_"))]:
-    del os.environ[_k]
+for _k, _v in list(os.environ.items()):
+    if _k.startswith(("ANTHROPIC_", "ELEVENLABS_", "YT_", "IG_", "PIXABAY_", "PEXELS_")):
+        _v = _v.strip().strip('"').strip("'").strip()  # stray spaces/quotes from copy-paste
+        if _v:
+            os.environ[_k] = _v
+        else:
+            del os.environ[_k]  # GitHub passes unset secrets/variables as empty strings
 
 ok = True
 
@@ -26,8 +31,26 @@ def need(var):
     return v
 
 
+def _shape(name, pattern_desc, ok):
+    v = os.environ.get(name, "")
+    if not v:
+        return f"{name} is not set"
+    return None if ok(v) else (f"{name} doesn't look like {pattern_desc} — it is {len(v)} characters, "
+                               f"{v.count('-')} dashes, starts with '{v[:3]}…'. Re-copy it from the Claude Console.")
+
+
 def anthropic_():
+    import re
     import anthropic
+    if os.environ.get("ANTHROPIC_IDENTITY_TOKEN_FILE"):
+        problems = [p for p in (
+            _shape("ANTHROPIC_ORGANIZATION_ID", "an organization ID (36 characters like 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d)",
+                   lambda v: re.fullmatch(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", v)),
+            _shape("ANTHROPIC_SERVICE_ACCOUNT_ID", "a service account ID (starts with svac_)", lambda v: v.startswith("svac_")),
+            _shape("ANTHROPIC_FEDERATION_RULE_ID", "a federation rule ID (starts with fdrl_)", lambda v: v.startswith("fdrl_")),
+        ) if p]
+        if problems:
+            raise RuntimeError(" | ".join(problems))
     mode = "keyless sign-in" if os.environ.get("ANTHROPIC_IDENTITY_TOKEN_FILE") else "API key"
     if mode == "API key":
         need("ANTHROPIC_API_KEY")
