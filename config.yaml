@@ -1,0 +1,123 @@
+# ─────────────────────────────────────────────────────────────
+#  AI • Tech • Education News Bot — all the knobs live here
+# ─────────────────────────────────────────────────────────────
+
+channel:
+  name: "My Channel"
+  language: en
+  niche: "AI, technology and education news, explained with real-world examples"
+  audience: "students, professionals, teachers and curious people (18-45) who want to keep up with AI and tech without the jargon"
+  cta: ""                      # optional extra spoken CTA; the follow ask lives in captions/descriptions
+
+trends:
+  max_age_hours: 36             # only news from the last day and a half
+  avoid_repeat_days: 21
+  # RSS feeds (name: url). Any feed can be added or removed.
+  feeds:
+    TechCrunch: https://techcrunch.com/feed/
+    The Verge: https://www.theverge.com/rss/index.xml
+    Ars Technica: https://feeds.arstechnica.com/arstechnica/index
+    MIT Technology Review: https://www.technologyreview.com/feed/
+    EdSurge: https://www.edsurge.com/articles_rss
+  # Google News searches (one RSS feed per query)
+  google_news_queries:
+    - artificial intelligence
+    - AI education students teachers
+    - new AI tool launch
+    - robotics breakthrough
+    - smartphone OR laptop launch
+    - online learning
+    - cybersecurity scam warning
+  reddit_subs: [technology, artificial, OpenAI, Futurology, edtech]
+  use_hackernews: true
+  use_google_trends: true       # broad trends; Claude keeps only tech/education ones
+
+# Study the most-viewed Shorts in the niche each day (needs the YT_API_KEY secret)
+viral_refs:
+  queries: ["AI news", "new AI tool", "tech news", "ChatGPT", "AI for students"]
+
+# Shorts rotate through these formats so the channel never looks template-made
+formats:
+  news_flash:   "Breaking news in plain English: what happened, why it matters to the viewer, what happens next."
+  versus:       "Compare two things side by side (old way vs new way, tool A vs tool B, human vs AI) with a clear winner for each use case."
+  real_world:   "Walk through a realistic scenario ('Imagine you're a nursing student…') showing exactly how this news changes someone's day."
+  how_it_works: "Explain how the technology actually works with one everyday analogy (e.g. 'it's like autocomplete on steroids')."
+  myth_vs_fact: "Bust a common misconception about this news, then show the real facts."
+  before_after: "Show life before vs after this change, with sourced numbers where available."
+
+content:
+  target_seconds: 35            # Shorts: 30–40s keeps completion rate high
+  long_target_minutes: 7        # weekly recap video
+  words_per_second: 2.6
+  style: >
+    Exciting, fast and energetic like a great news anchor, but realistic: no hype words
+    ("insane", "game-changer", "will replace everyone") unless a source says so. Every video
+    must teach one clear thing, use one concrete real-world example, and include a comparison.
+    Speak to the viewer as "you". First sentence is a scroll-stopping hook.
+  banned_topics:
+    - deaths, tragedies, disasters with casualties, violent crime
+    - elections, partisan politics, wars
+    - medical, financial or legal advice (explaining tech news is fine)
+    - anything involving minors as the subject
+    - rumors, leaks or accusations about real people
+    - sexual content, gambling, crypto price predictions
+
+llm:
+  model: claude-sonnet-5-5
+  fact_check: true
+
+voice:
+  provider: elevenlabs          # elevenlabs | edge   (edge = free fallback)
+  elevenlabs_voice_id: "21m00Tcm4TlvDq8ikWAM"   # pick an energetic voice from your ElevenLabs Voice Library
+  elevenlabs_model: eleven_flash_v2_5
+  edge_voice: en-US-AndrewMultilingualNeural
+  edge_rate: "+10%"
+
+footage:
+  fallback_query: "technology abstract"
+
+# Video layouts
+video:
+  short:
+    width: 1080
+    height: 1920
+    caption_size: 88
+    caption_words: 3
+    caption_y: 0.62
+    motion: true                # slow zoom on every clip
+  long:
+    width: 1920
+    height: 1080
+    caption_size: 62
+    caption_words: 6
+    caption_y: 0.86
+    motion: false               # faster render for 7-minute videos
+
+captions:
+  font: "DejaVu Sans"           # drop a .ttf in assets/fonts and put its family name here (e.g. "Montserrat")
+  uppercase: true
+  highlight_color: "&H0000E5FF&" # ASS BGR — yellow
+  banner_color: "&H002A2AE0&"   # red box behind the headline banner
+  card_color: "&H0000E5FF&"     # yellow box behind comparison cards
+
+music:
+  dir: assets/music
+  volume: 0.08
+
+review:
+  # 0 = always wait for your /approve. Set e.g. 6 to auto-publish anything you
+  # haven't approved or rejected within 6 hours (more posts with less effort).
+  auto_approve_after_hours: 0
+
+youtube:
+  enabled: true
+  privacy: public               # set to private until YouTube approves your API audit
+  category_id: "28"             # 28 Science & Technology
+  made_for_kids: false
+  synthetic_media: false
+  add_shorts_tag: true
+
+instagram:
+  enabled: true
+  api_version: v25.0
+  share_to_feed: true

@@ -1,0 +1,46 @@
+name: Auto-approve timer
+
+# Does nothing unless review.auto_approve_after_hours in config.yaml is above 0
+on:
+  schedule:
+    - cron: "41 */3 * * *"   # every 3 hours (keeps GitHub Actions minutes low)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: auto-approve
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check if enabled
+        id: on
+        run: |
+          if grep -Eq '^\s*auto_approve_after_hours:\s*[0-9]*[1-9]' config.yaml; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.on.outputs.enabled == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: steps.on.outputs.enabled == 'true'
+        run: pip install -r requirements.txt
+      - if: steps.on.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: python tools/auto_approve.py

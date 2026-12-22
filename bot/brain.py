@@ -1,0 +1,191 @@
+"""Claude: pick the best news story + format, write the script, fact-check it, and write the weekly recap."""
+import json
+
+import anthropic
+
+from . import log
+
+_client = None
+
+
+def _ask_json(cfg, system, user, max_tokens=4000):
+    global _client
+    _client = _client or anthropic.Anthropic()
+    msg = _client.messages.create(model=cfg["llm"]["model"], max_tokens=max_tokens, system=system,
+                                  messages=[{"role": "user", "content": user}])
+    text = "".join(b.text for b in msg.content if b.type == "text")
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0:
+        raise ValueError(f"No JSON in model reply: {text[:300]}")
+    return json.loads(text[start:end + 1])
+
+
+SYSTEM_STRATEGIST = (
+    "You run a fast-growing faceless Shorts/Reels channel about {niche}. Your videos feel like an exciting "
+    "news anchor who is also a great teacher: every video shares real news, teaches one thing, uses a concrete "
+    "real-world example, and compares something. You never invent facts and you never hype beyond the sources."
+)
+
+
+def pick_topics(cfg, candidates, recent_topics, recent_formats, k=3, refs_text=""):
+    lines = []
+    for i, c in enumerate(candidates):
+        ctx = " | ".join(c["context"])[:220]
+        lines.append(f"[{i}] ({c['source']}, {c['signal']}) {c['title']}" + (f" — {ctx}" if ctx else ""))
+    formats = "\n".join(f"- {k}: {v}" for k, v in cfg["formats"].items())
+    user = f"""Audience: {cfg['channel']['audience']}
+
+Fresh news candidates:
+{chr(10).join(lines)}
+
+Recently covered (do NOT repeat or cover the same story): {json.dumps(recent_topics) or "none"}
+Formats used in the last videos (avoid repeating the most recent two): {json.dumps(recent_formats) or "none"}
+
+Available formats:
+{formats}
+
+{refs_text}
+
+Rules:
+- Only AI, technology or education stories. Skip celebrity, sports, entertainment and general news.
+- Skip anything touching: {"; ".join(cfg['content']['banned_topics'])}.
+- Prefer stories that affect ordinary people (students, workers, parents, teachers, phone users) and that
+  you can explain with generic stock footage (no specific person's face or brand logo needed).
+- Prefer official launches, studies and announcements over rumors.
+- Use the viral references above (if any) to judge which kinds of stories and angles this audience
+  is clicking on right now, and which of our own formats perform best.
+
+Pick the best {k} stories, best first. For each, choose the format that would make it most exciting
+and educational. Return JSON only:
+{{"picks": [{{"index": <int>, "topic": "<short topic>", "format": "<format key>",
+"angle": "<the specific hook + what the viewer learns>", "background_query": "<Wikipedia search for the underlying tech/company>",
+"why": "<one line: why this will get views>"}}]}}"""
+    picks = _ask_json(cfg, SYSTEM_STRATEGIST.format(niche=cfg["channel"]["niche"]), user, 2000)["picks"]
+    log("picks:", [(p["topic"], p.get("format")) for p in picks])
+    return picks
+
+
+SCRIPT_RULES = """Writing rules (built from what keeps Shorts viewers from swiping away):
+- {style}
+- HOOK = segment 1, max 10 words, spoken in under 3 seconds. Use one trigger: a surprising true fact,
+  a bold but sourced claim, a direct "you" question, or "X just happened". Write 3 options, use the
+  strongest, and return the other two in "hook_options".
+- Segment 1 MUST have an "onscreen" card that shows the payoff in the very first frame.
+- Deliver the core news within the first 8 seconds — no slow intro, no "hey guys", no "in this video".
+- Include at least ONE concrete real-world scenario (a role like "a high-school teacher" or "a freelance
+  designer", never a real private person) showing exactly what changes for them.
+- Include at least ONE comparison (before vs after, old vs new, A vs B) shown in an on-screen card.
+- A new idea every 1–2 sentences; simple words; explain jargon in five words or fewer.
+- Every fact, number, date, name and quote must come from the SOURCE MATERIAL. No number that isn't in
+  the sources. Hypothetical scenarios must be clearly framed ("Imagine you're…").
+- Second-to-last segment: an easy comment question (e.g. "Would you let AI grade your homework? Yes or no?").
+- Last segment: one short line that loops back to the hook so the video replays naturally. {cta}
+- Never tell viewers to go watch something else (it kills retention)."""
+
+
+def write_script(cfg, pick, candidate, grounding, refs_text=""):
+    c = cfg["content"]
+    words = int(c["target_seconds"] * c["words_per_second"])
+    fmt = pick.get("format") or "news_flash"
+    user = f"""TOPIC: {pick['topic']}
+FORMAT: {fmt} — {cfg['formats'].get(fmt, '')}
+ANGLE: {pick['angle']}
+
+SOURCE MATERIAL:
+Headline: {candidate['title']}
+Feed summary: {json.dumps(candidate['context'])}
+{grounding or "(no article text available — stay strictly within the headline and summary)"}
+
+{refs_text}
+
+Write a ~{words}-word voiceover for a {c['target_seconds']}-second vertical Short.
+{SCRIPT_RULES.format(style=c['style'].strip(), cta=cfg['channel'].get('cta') or '')}
+
+Structure: 6–9 segments of 1–2 short sentences each. For each segment give:
+- "text": the voiceover
+- "broll": 2–4 concrete visual words for a stock-video search (e.g. "student laptop library",
+  "robot arm factory", "phone screen scrolling"). No real people's names, brands or logos.
+- "onscreen": big on-screen text, max 6 words, for the hook, key numbers or comparisons
+  (e.g. "OLD: 3 hours → NEW: 10 min", "HUMAN vs AI"). Required on segment 1; use on 3–5 segments total.
+
+Return JSON only:
+{{
+ "topic": "...",
+ "format": "{fmt}",
+ "headline": "<top-of-screen banner, max 4 words, e.g. 'AI NEWS: TUTORS'>",
+ "segments": [{{"text": "...", "broll": "...", "onscreen": "..."}}],
+ "hook_options": ["<alternative hook 1>", "<alternative hook 2>"],
+ "youtube_title": "<max 60 chars: the keyword people search (e.g. 'ChatGPT', 'AI tutor') in the first 3 words,
+   plus curiosity or a number; honest — the video must deliver what the title promises>",
+ "youtube_description": "<line 1 repeats the main keyword + what happened; line 2 why it matters to you;
+   line 3 the comment question; line 4 'Follow for daily AI & tech news in under a minute.'>",
+ "tags": ["12-15 lowercase tags: exact product/company names, the topic, 'ai news', 'tech news', 'ai tools',
+   'artificial intelligence', plus 2-3 long-tail phrases people search"],
+ "instagram_caption": "<hook line + 2 lines of value + the question + 'Follow for daily AI news' +
+   8-12 hashtags mixing broad (#ai #technology) and specific (#chatgpt #edtech)>",
+ "hashtags": ["#Shorts first, then 2-4 specific hashtags; YouTube shows the first 3 above the title"],
+ "pinned_comment": "<a comment to pin: the question again + one extra fact from the sources>"
+}}"""
+    script = _ask_json(cfg, SYSTEM_STRATEGIST.format(niche=cfg["channel"]["niche"]), user, 3500)
+    if not script.get("segments"):
+        raise ValueError("Script has no segments")
+    return script
+
+
+def fact_check(cfg, script, source_text):
+    user = f"""SOURCE MATERIAL:
+{source_text}
+
+SCRIPT JSON:
+{json.dumps(script, indent=1)}
+
+Check every factual claim (segments, on-screen text, title, captions) against the SOURCE MATERIAL.
+Hypothetical scenarios clearly framed as "imagine…" are fine. Also flag hype that the sources don't
+support, defamation, medical/financial advice, or likely YouTube/Instagram policy problems.
+Fix problems by softening or removing claims, keeping the same JSON shape and the energetic tone.
+Return JSON only: {{"ok": true|false, "issues": ["..."], "script": <corrected script JSON, or the original>}}
+Set ok=false only if the video cannot be made accurate and safe at all."""
+    res = _ask_json(cfg, "You are a strict, fair fact-checker for a tech news channel.", user, 8000)
+    if res.get("issues"):
+        log("fact-check notes:", res["issues"])
+    if not res.get("ok"):
+        raise ValueError(f"Fact-check rejected script: {res.get('issues')}")
+    return res.get("script") or script
+
+
+def write_weekly_recap(cfg, stories):
+    """stories: list of {topic, angle, summary, sources} from this week's videos + fresh news."""
+    c = cfg["content"]
+    words = int(c["long_target_minutes"] * 60 * c["words_per_second"] * 0.92)
+    user = f"""This week's stories (with source material):
+{json.dumps(stories, indent=1)[:60000]}
+
+Write a ~{words}-word voiceover for a {c['long_target_minutes']}-minute horizontal YouTube video:
+"This Week in AI & Tech" — the 5–7 biggest stories of the week, most exciting first.
+
+For each story: what happened → a real-world scenario of who it affects → a comparison (before/after or
+vs. a competitor/older approach) → "what this means for you". Add quick transitions that build excitement
+("But the next one is even bigger…"). Open with a 15-second cold open teasing the top 3 stories.
+{SCRIPT_RULES.format(style=c['style'].strip(), cta="Subscribe for a new AI & tech recap every week.")}
+
+Segments: 30–45 segments of 1–3 sentences. Each segment: "text", "broll" (2–4 visual words for
+landscape stock video), optional "onscreen" (max 6 words), and on the FIRST segment of each story a
+"chapter" (max 5 words). The cold open's first segment has chapter "Intro".
+
+Return JSON only:
+{{
+ "topic": "This Week in AI & Tech — <date range>",
+ "format": "weekly_recap",
+ "headline": "THIS WEEK IN AI",
+ "thumbnail_text": "<max 4 punchy words>",
+ "segments": [{{"text": "...", "broll": "...", "onscreen": "...", "chapter": "..."}}],
+ "youtube_title": "<max 70 chars, name the biggest story>",
+ "youtube_description": "<4-6 lines summarising the stories>",
+ "tags": ["15 lowercase tags"],
+ "instagram_caption": "",
+ "hashtags": ["#3-5"]
+}}"""
+    script = _ask_json(cfg, SYSTEM_STRATEGIST.format(niche=cfg["channel"]["niche"]), user, 16000)
+    if len(script.get("segments", [])) < 10:
+        raise ValueError("Weekly recap script too short")
+    return script
