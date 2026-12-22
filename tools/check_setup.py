@@ -64,9 +64,14 @@ def yt_api_key():
 
 def youtube():
     r = requests.post("https://oauth2.googleapis.com/token", timeout=20, data={
-        "client_id": need("YT_CLIENT_ID"), "client_secret": need("YT_CLIENT_SECRET"),
-        "refresh_token": need("YT_REFRESH_TOKEN"), "grant_type": "refresh_token"})
-    r.raise_for_status()
+        "client_id": need("YT_CLIENT_ID").strip(), "client_secret": need("YT_CLIENT_SECRET").strip(),
+        "refresh_token": need("YT_REFRESH_TOKEN").strip(), "grant_type": "refresh_token"})
+    if r.status_code != 200:
+        err = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+        hints = {"invalid_client": "YT_CLIENT_ID or YT_CLIENT_SECRET is wrong (or the secret was deleted/rotated)",
+                 "invalid_grant": "YT_REFRESH_TOKEN is wrong/incomplete, or was made with a different client ID",
+                 "unauthorized_client": "the refresh token was created with a different client ID/secret"}
+        raise RuntimeError(f"{err.get('error')}: {hints.get(err.get('error'), err.get('error_description', r.text[:200]))}")
     return "refresh token valid"
 
 
