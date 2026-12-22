@@ -43,7 +43,7 @@ This bot runs a faceless **AI, tech and education news** channel. It's set up fo
 ### 2. Get the content API keys
 | Secret name | Where to get it |
 |---|---|
-| *(Claude)* | **Keyless (recommended):** Console → Workload identity rule for `Common-SI/ai-news-shorts`, then add repo **Variables** `ANTHROPIC_ORGANIZATION_ID` and `ANTHROPIC_SERVICE_ACCOUNT_ID`. *Or* add an `ANTHROPIC_API_KEY` secret. |
+| *(Claude)* | **Keyless (recommended):** Console → Workload identity rule for `Common-SI/ai-news-shorts`, then add **secrets** `ANTHROPIC_ORGANIZATION_ID` and `ANTHROPIC_SERVICE_ACCOUNT_ID` (secrets are hidden in public logs). *Or* add an `ANTHROPIC_API_KEY` secret. |
 | `PEXELS_API_KEY` | pexels.com/api → free key |
 | `ELEVENLABS_API_KEY` | **Skip for now.** The bot uses a free voice. Add it later together with `voice.provider: elevenlabs` |
 | `YT_API_KEY` | Google Cloud (same project as step 3) → Credentials → **Create API key**, restricted to YouTube Data API v3. Turns on "learn from viral videos" |
