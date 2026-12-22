@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "date": "2026-12-22",
+    "id": "20261222-2320-eff-browser-extension-that-removes-ai-su",
+    "topic": "EFF browser extension that removes AI summaries from Google and Bing",
+    "format": "versus",
+    "angle": "Search results with an AI summary at the top versus the same search with the summary stripped out, showing only the links. The viewer learns that a free extension can hide AI answers while keeping the useful search tools, and can decide which version they prefer for research and homework. Frame the winner by use case: quick facts versus checking sources.",
+    "narration": "This free extension hides Google's AI summary from search. Digital rights group EFF just released Just the Links. It works on Chrome, Firefox, and Safari. Left: AI answer first. Right: just links, plus maps and product panels. Imagine you're a student researching a processor. Google's own Web filter strips prices and reviews, but Just the Links keeps them. Quick fact? Summary wins. Checking sources for homework? Links win. Not a forever fix, and it can't filter AI-made pages. Summary or just links for homework? Comment one. Would you hide the AI summary?",
+    "sources": [
+      "https://arstechnica.com/gadgets/2026/12/effs-new-browser-extension-strips-google-and-bing-down-to-just-the-links/",
+      "https://en.wikipedia.org/wiki/Electronic_Frontier_Foundation"
+    ]
+  }
+]
