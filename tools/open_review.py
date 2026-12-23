@@ -47,20 +47,33 @@ def main(folder):
 {kind} · **{meta['duration']:.0f}s** · from `{meta['trend_source']}` ({meta['trend_signal']})
 **Why this will get views:** {meta.get('why') or '-'}
 {thumb}
-#### YouTube title
+#### 📋 Upload kit (tap the copy icon on each box)
+**Title**
+```
 {meta['youtube']['title']}
-
-#### Instagram caption
-{meta['instagram']['caption'] or '_(not posted to Instagram)_'}
+```
+**Description**
+```
+{meta['youtube']['description']}
+```
+**Tags** (YouTube Studio → Show more → Tags)
+```
+{', '.join(meta['youtube']['tags'])}
+```
+**Pinned comment**
+```
+{meta.get('pinned_comment') or '-'}
+```
+**Instagram caption**
+```
+{meta['instagram']['caption'] or '(not posted to Instagram)'}
+```
 
 #### Script  (🟨 = on-screen card)
 {script}
 
 #### Other hooks considered
 {hooks}
-
-#### 📌 Pin this comment after posting
-{meta.get('pinned_comment') or '-'}
 
 #### Sources
 {sources}
