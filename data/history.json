@@ -10,5 +10,17 @@
       "https://arstechnica.com/gadgets/2026/12/effs-new-browser-extension-strips-google-and-bing-down-to-just-the-links/",
       "https://en.wikipedia.org/wiki/Electronic_Frontier_Foundation"
     ]
+  },
+  {
+    "date": "2026-12-23",
+    "id": "20261223-1504-cognition-s-devin-ai-coding-agent-comes-",
+    "topic": "Cognition's Devin AI coding agent comes to iPhone and iPad",
+    "format": "real_world",
+    "angle": "Imagine you're a junior developer on a bus with a bug report. Devin can now take a coding task, review a pull request, and merge code from your phone, without a laptop. The viewer learns what an AI coding agent does (it works on tasks you hand it) and what still needs a human: checking the work before it ships.",
+    "narration": "Devin AI just landed on iPhone and iPad. Imagine you're a junior developer on a bus with a bug report. No need to sit down at your computer. You can hand Devin the task from your phone. Devin runs in the cloud, so it keeps working after you close the app. Need a decision? Your phone gets a push alert. Then you review the pull request, a proposed code change, and merge it. Much of the coding is automated, with humans overseeing the work. Would you merge code from a bus? Yes or no? Devin just hit your phone.",
+    "sources": [
+      "https://techcrunch.com/2026/12/22/cognition-brings-its-ai-coding-agent-devin-to-iphone-and-ipad/",
+      "https://en.wikipedia.org/wiki/Devin_(AI)"
+    ]
   }
 ]
