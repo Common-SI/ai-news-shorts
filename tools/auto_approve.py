@@ -9,9 +9,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bot import load_config  # noqa: E402
 from handle_review import gh, process  # noqa: E402
 
-hours = float(load_config().get("review", {}).get("auto_approve_after_hours", 0) or 0)
-if hours <= 0:
-    print("auto-approve is off (review.auto_approve_after_hours = 0)")
+review = load_config().get("review", {})
+hours = float(review.get("auto_approve_after_hours", 0) or 0)
+if review.get("mode", "manual") != "delayed" or hours <= 0:
+    print("auto-approve is off (review.mode is not 'delayed')")
     sys.exit(0)
 
 issues = json.loads(gh("issue", "list", "--label", "pending-review", "--state", "open",

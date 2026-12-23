@@ -23,7 +23,7 @@ jobs:
       - name: Check if enabled
         id: on
         run: |
-          if grep -Eq '^\s*auto_approve_after_hours:\s*[0-9]*[1-9]' config.yaml; then
+          if grep -Eq '^\s*mode:\s*delayed' config.yaml; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"

@@ -115,9 +115,12 @@ music:
   volume: 0.08
 
 review:
-  # 0 = always wait for your /approve. Set e.g. 6 to auto-publish anything you
-  # haven't approved or rejected within 6 hours (more posts with less effort).
-  auto_approve_after_hours: 0
+  # How videos get published:
+  #   manual  = wait for your /approve comment (default)
+  #   delayed = auto-publish after auto_approve_after_hours unless you /reject first
+  #   instant = publish right after the video is made, no human step at all
+  mode: manual
+  auto_approve_after_hours: 4     # used by "delayed" mode (checked every 3 hours)
 
 youtube:
   enabled: true

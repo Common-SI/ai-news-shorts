@@ -35,8 +35,10 @@ def main(folder):
         for i, s in enumerate(meta["segments"]))
     sources = "\n".join(f"- {u}" for u in meta["sources"][:12]) or "- none"
     hooks = "\n".join(f"- {h}" for h in meta.get("hook_options", [])) or "- none"
-    auto = load_config().get("review", {}).get("auto_approve_after_hours", 0)
-    auto_line = f"\n⏱️ Auto-publishes in **{auto}h** if you don't reply." if auto else ""
+    review = load_config().get("review", {})
+    mode, auto = review.get("mode", "manual"), review.get("auto_approve_after_hours", 0)
+    auto_line = {"delayed": f"\n⏱️ Auto-publishes in about **{auto}h** unless you comment /reject.",
+                 "instant": "\n⚡ Instant mode: this video is being published automatically."}.get(mode, "")
     kind = "📺 Weekly recap (YouTube only)" if is_long else f"📱 Short · format: `{meta.get('format')}`"
     thumb = f"\n![thumbnail]({base}/thumbnail.jpg)\n" if (folder / "thumbnail.jpg").exists() else ""
     platforms_help = ("- `/approve` → post to YouTube" if is_long else

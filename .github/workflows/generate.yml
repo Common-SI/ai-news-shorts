@@ -84,6 +84,22 @@ jobs:
           REPO_OWNER: ${{ github.repository_owner }}
         run: python tools/open_review.py "${{ steps.gen.outputs.video_dir }}"
 
+      - name: Publish instantly (only when review.mode is instant)
+        id: instant
+        if: steps.gen.outputs.video_dir != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          if ! grep -Eq '^\s*mode:\s*instant' config.yaml; then echo "manual/delayed review — skipping"; exit 0; fi
+          num=$(gh issue list --label pending-review --state open --limit 1 --json number --jq '.[0].number')
+          body=$(gh issue view "$num" --json body --jq .body)
+          python -c "import sys; sys.path.insert(0,'tools'); from handle_review import process; sys.exit(process(sys.argv[1], sys.argv[2], '/approve', note='Instant mode. '))" "$num" "$body"
+
       - name: Save topic history and spend
         if: always()
         run: |
