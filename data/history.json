@@ -22,5 +22,17 @@
       "https://techcrunch.com/2026/12/22/cognition-brings-its-ai-coding-agent-devin-to-iphone-and-ipad/",
       "https://en.wikipedia.org/wiki/Devin_(AI)"
     ]
+  },
+  {
+    "date": "2026-12-24",
+    "id": "20261224-1501-cloudflare-reports-a-3-000-jump-in-cyber",
+    "topic": "Cloudflare reports a 3,000% jump in cyberattack response calls as AI hacking grows",
+    "format": "before_after",
+    "angle": "Show what cyber defense looked like before AI-powered hacking tools (slower, manual attacks) versus now, using Cloudflare's reported 3,000% rise in December response calls as the headline number. Teach viewers what an 'incident response call' is and the simple habits (updates, strong passwords, two-factor login) that blunt AI-driven attacks.",
+    "narration": "Calls to Cloudflare's cyberattack response team just jumped 3,000%. Cloudflare says calls to its response team rose 3,000% since December 1, as hackers increasingly use AI tools. Incident response call? A call for expert help handling an attack or breach. Before: slower campaigns. Now Cloudflare says AI tools speed attackers up, even working through huge password lists until one works. Imagine you run a small shop's website. Cloudflare says AI attacks tend to go after the weakest spots first, like test and staging sites. General tips: update software, use strong passwords, turn on two-factor login. Do you use two-factor login? Yes or no? Response calls up 3,000%, says Cloudflare. Is your login ready?",
+    "sources": [
+      "https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/",
+      "https://en.wikipedia.org/wiki/Incident_management"
+    ]
   }
 ]
