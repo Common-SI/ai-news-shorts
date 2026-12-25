@@ -34,5 +34,16 @@
       "https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/",
       "https://en.wikipedia.org/wiki/Incident_management"
     ]
+  },
+  {
+    "date": "2026-12-25",
+    "id": "20261225-0124-boston-public-schools-will-block-google-",
+    "topic": "Boston Public Schools will block Google AI summaries and AI Mode on student accounts",
+    "format": "news_flash",
+    "angle": "A major school district has switched off Google's AI summaries and AI Mode for students. Explain what those features do in plain English, why a school would block them, and what it means for students and teachers who rely on search for homework. Close with what to watch next.",
+    "narration": "Boston schools will block Google's AI answers for students. It covers AI summaries and AI Mode on student accounts. That's Google's AI-written answer above regular results. No reason is in the headline, but critics cite inaccuracy and made-up answers. Imagine you're a student writing an essay. A June 2025 study found its top cited sources were Quora, then Reddit. Smart habit either way: don't just skim the summary, open real pages and check them. Watch whether other districts follow. Should schools block AI search? Yes or no? Boston will switch off the AI answer on student accounts. Would you?",
+    "sources": [
+      "https://en.wikipedia.org/wiki/AI_Overviews"
+    ]
   }
 ]
