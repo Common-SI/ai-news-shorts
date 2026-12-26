@@ -61,5 +61,17 @@
     ],
     "youtube_id": "uqT5aJsWC0E",
     "title": "Dutch Court Orders Meta Glasses Sales Halted #Shorts"
+  },
+  {
+    "date": "2026-12-26",
+    "id": "20261226-1448-ai-researchers-pace-quitting-over-safety",
+    "topic": "AI researchers 'pace-quitting' over safety concerns",
+    "format": "myth_vs_fact",
+    "angle": "Myth: 'Quitting over AI is just drama.' Fact: researchers are leaving because they feel development is outpacing safety work, and that concern is now fuelling calls for regulation. The viewer learns what safety research is, why people who build AI sometimes walk away, and how it could shape the race toward more powerful AI in 2027.",
+    "narration": "At least 16 AI researchers and engineers quit or were pushed out. Just drama? No. Forget rage-quitting. One writer calls it pace-quitting. Many say AI is moving faster than we can control. Safety research means making AI behave as intended. Imagine you build AI and fear profit squeezes safety. One who left Anthropic wrote: \"I felt complicit in something that I was not sure was good for the world.\" Some keep working on safety, joining auditors like METR or shaping new laws. Before: fights over basic transparency rules. Now: bills aimed at slowing AI itself, with ideas like compute caps and waiting periods. The writer predicts that in 2027, who sets AI's speed becomes a political fight. Should governments be able to slow AI down? Yes or no? At least 16 gone. Still think it's just drama?",
+    "sources": [
+      "https://techcrunch.com/2026/12/25/2026-was-the-year-ai-pace-quitting-became-a-thing/",
+      "https://en.wikipedia.org/wiki/AI_safety"
+    ]
   }
 ]
