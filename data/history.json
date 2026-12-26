@@ -45,5 +45,17 @@
     "sources": [
       "https://en.wikipedia.org/wiki/AI_Overviews"
     ]
+  },
+  {
+    "date": "2026-12-26",
+    "id": "20261226-0523-dutch-court-orders-meta-to-halt-smart-gl",
+    "topic": "Dutch court orders Meta to halt smart glasses sales over bystander privacy",
+    "format": "real_world",
+    "angle": "Imagine you're at a caf\u00e9 and someone across the room is recording with smart glasses. A Dutch court says Meta didn't build enough safeguards to protect people who never agreed to be filmed, and it ordered sales halted nationwide. Viewers learn why bystander privacy is a legal issue in Europe and what 'safeguards' means for everyday wearables.",
+    "narration": "A Dutch court just ordered Meta to halt its smart glasses sales. Imagine you're in a caf\u00e9. Someone across the room wears smart glasses. Are they filming you? The judge found Meta failed to put safeguards, meaning built-in protections, in place for other people's privacy. The judge questioned whether the recording light works. The discreet design leaves everyone else to guess which glasses are smart. The judge also found Meta violates GDPR, Europe's privacy law, when processing footage. Meta must stop processing Dutch residents' recordings and using them to train AI. The deadline is January 18th. Penalties for Meta can reach up to \u20ac10 million. Would you feel comfortable in that caf\u00e9? Yes or no? That's why a Dutch court ordered a halt.",
+    "sources": [
+      "https://www.theverge.com/tech/1062676/meta-glasses-ban-sales-court-netherlands",
+      "https://en.wikipedia.org/wiki/Meta_smart_glasses"
+    ]
   }
 ]
