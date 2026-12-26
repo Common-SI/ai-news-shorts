@@ -24,7 +24,7 @@ def _parse_json(text):
         return fixed
 
 
-def _ask_json(cfg, system, user, max_tokens=4000, model=None, attempts=3):
+def _ask_json(cfg, system, user, max_tokens=4000, model=None, attempts=3, required=()):
     global _client
     _client = _client or anthropic.Anthropic()
     model = model or cfg["llm"]["model"]
@@ -37,7 +37,13 @@ def _ask_json(cfg, system, user, max_tokens=4000, model=None, attempts=3):
         budget.record_call(model, msg.usage)
         text = "".join(b.text for b in msg.content if b.type == "text")
         try:
-            return _parse_json(text)
+            if msg.stop_reason == "max_tokens":
+                raise ValueError("reply was cut off (too long)")
+            data = _parse_json(text)
+            missing = [k for k in required if not data.get(k)]
+            if missing:
+                raise ValueError(f"reply is missing {missing}")
+            return data
         except Exception as e:
             last_err = str(e)[:150]
             log(f"JSON attempt {attempt + 1} failed: {last_err}")
@@ -86,8 +92,8 @@ and educational. Return JSON only:
 {{"picks": [{{"index": <int>, "topic": "<short topic>", "format": "<format key>",
 "angle": "<the specific hook + what the viewer learns>", "background_query": "<Wikipedia search for the underlying tech/company>",
 "why": "<one line: why this will get views>"}}]}}"""
-    picks = _ask_json(cfg, SYSTEM_STRATEGIST.format(niche=cfg["channel"]["niche"]), user, 2000,
-                      model=cfg["llm"].get("pick_model"))["picks"]
+    picks = _ask_json(cfg, SYSTEM_STRATEGIST.format(niche=cfg["channel"]["niche"]), user, 3000,
+                      model=cfg["llm"].get("pick_model"), required=("picks",))["picks"]
     log("picks:", [(p["topic"], p.get("format")) for p in picks])
     return picks
 
@@ -153,10 +159,8 @@ Return JSON only:
  "hashtags": ["#Shorts first, then 2-4 specific hashtags; YouTube shows the first 3 above the title"],
  "pinned_comment": "<a comment to pin: the question again + one extra fact from the sources>"
 }}"""
-    script = _ask_json(cfg, SYSTEM_STRATEGIST.format(niche=cfg["channel"]["niche"]), user, 3500)
-    if not script.get("segments"):
-        raise ValueError("Script has no segments")
-    return script
+    return _ask_json(cfg, SYSTEM_STRATEGIST.format(niche=cfg["channel"]["niche"]), user, 6000,
+                     required=("segments", "youtube_title", "youtube_description", "tags"))
 
 
 def fact_check(cfg, script, source_text):
@@ -172,12 +176,19 @@ support, defamation, medical/financial advice, or likely YouTube/Instagram polic
 Fix problems by softening or removing claims, keeping the same JSON shape and the energetic tone.
 Return JSON only: {{"ok": true|false, "issues": ["..."], "script": <corrected script JSON, or the original>}}
 Set ok=false only if the video cannot be made accurate and safe at all."""
-    res = _ask_json(cfg, "You are a strict, fair fact-checker for a tech news channel.", user, 8000)
+    res = _ask_json(cfg, "You are a strict, fair fact-checker for a tech news channel.", user, 12000,
+                    required=("script",))
     if res.get("issues"):
         log("fact-check notes:", res["issues"])
-    if not res.get("ok"):
+    if res.get("ok") is False:
         raise ValueError(f"Fact-check rejected script: {res.get('issues')}")
-    return res.get("script") or script
+    fixed = res.get("script") or {}
+    # keep any field the checker dropped from the original script
+    merged = {**script, **{k: v for k, v in fixed.items() if v}}
+    missing = [k for k in ("segments", "youtube_title", "youtube_description", "tags") if not merged.get(k)]
+    if missing:
+        raise ValueError(f"Script missing {missing} after fact-check")
+    return merged
 
 
 def write_weekly_recap(cfg, stories):
@@ -212,7 +223,8 @@ Return JSON only:
  "instagram_caption": "",
  "hashtags": ["#3-5"]
 }}"""
-    script = _ask_json(cfg, SYSTEM_STRATEGIST.format(niche=cfg["channel"]["niche"]), user, 16000)
+    script = _ask_json(cfg, SYSTEM_STRATEGIST.format(niche=cfg["channel"]["niche"]), user, 16000,
+                       required=("segments", "youtube_title", "youtube_description", "tags"))
     if len(script.get("segments", [])) < 10:
         raise ValueError("Weekly recap script too short")
     return script
