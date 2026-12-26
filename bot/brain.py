@@ -8,18 +8,42 @@ from . import budget, log
 _client = None
 
 
-def _ask_json(cfg, system, user, max_tokens=4000, model=None):
+def _parse_json(text):
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end <= start:
+        raise ValueError(f"No JSON in model reply: {text[:200]!r}")
+    chunk = text[start:end + 1]
+    try:
+        return json.loads(chunk)
+    except json.JSONDecodeError:
+        from json_repair import repair_json  # fixes unescaped quotes, trailing commas, etc.
+        fixed = repair_json(chunk, return_objects=True)
+        if not isinstance(fixed, dict) or not fixed:
+            raise
+        log("repaired malformed JSON from model")
+        return fixed
+
+
+def _ask_json(cfg, system, user, max_tokens=4000, model=None, attempts=3):
     global _client
     _client = _client or anthropic.Anthropic()
     model = model or cfg["llm"]["model"]
-    msg = _client.messages.create(model=model, max_tokens=max_tokens, system=system,
-                                  messages=[{"role": "user", "content": user}])
-    budget.record_call(model, msg.usage)
-    text = "".join(b.text for b in msg.content if b.type == "text")
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0:
-        raise ValueError(f"No JSON in model reply: {text[:300]}")
-    return json.loads(text[start:end + 1])
+    last_err = None
+    for attempt in range(attempts):
+        prompt = user if attempt == 0 else (user + "\n\nIMPORTANT: your previous reply was not valid JSON "
+                                            f"({last_err}). Reply with ONLY one valid JSON object, escaping any quotes.")
+        msg = _client.messages.create(model=model, max_tokens=max_tokens, system=system,
+                                      messages=[{"role": "user", "content": prompt}])
+        budget.record_call(model, msg.usage)
+        text = "".join(b.text for b in msg.content if b.type == "text")
+        try:
+            return _parse_json(text)
+        except Exception as e:
+            last_err = str(e)[:150]
+            log(f"JSON attempt {attempt + 1} failed: {last_err}")
+            if attempt == attempts - 2 and model != cfg["llm"]["model"]:
+                model = cfg["llm"]["model"]  # last try with the stronger model
+    raise ValueError(f"Model did not return valid JSON after {attempts} attempts: {last_err}")
 
 
 SYSTEM_STRATEGIST = (

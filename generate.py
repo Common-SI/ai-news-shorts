@@ -22,7 +22,7 @@ HISTORY = ROOT / "data" / "history.json"
 
 
 def slugify(s):
-    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:40] or "video"
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:40].strip("-") or "video"
 
 
 def load_history():

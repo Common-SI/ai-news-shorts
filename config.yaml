@@ -28,7 +28,7 @@ trends:
     - smartphone OR laptop launch
     - online learning
     - cybersecurity scam warning
-  reddit_subs: [technology, artificial, OpenAI, Futurology, edtech]
+  reddit_subs: []                # Reddit blocks GitHub's servers; leave empty
   use_hackernews: true
   use_google_trends: true       # broad trends; Claude keeps only tech/education ones
 

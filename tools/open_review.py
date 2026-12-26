@@ -11,7 +11,10 @@ from bot import load_config  # noqa: E402
 
 
 def gh(*args, check=True):
-    return subprocess.run(["gh", *args], check=check, capture_output=True, text=True).stdout.strip()
+    p = subprocess.run(["gh", *args], capture_output=True, text=True)
+    if check and p.returncode:
+        raise RuntimeError(f"gh {args[0]} {args[1] if len(args) > 1 else ''} failed: {p.stderr.strip()[:500]}")
+    return p.stdout.strip()
 
 
 def main(folder):
@@ -19,7 +22,7 @@ def main(folder):
     meta = json.loads((folder / "meta.json").read_text())
     repo = os.environ["GITHUB_REPOSITORY"]
     owner = os.environ.get("REPO_OWNER", "")
-    tag = f"video-{meta['id']}"
+    tag = f"video-{meta['id']}".rstrip("-.")
     is_long = meta.get("kind") == "long"
 
     files = [str(folder / "video.mp4"), str(folder / "meta.json")]
