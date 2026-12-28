@@ -99,6 +99,20 @@
     "sources": [
       "https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back/",
       "https://en.wikipedia.org/wiki/Sycophancy"
+    ],
+    "youtube_id": "v_rgGi6aQ4g",
+    "title": "Chatbot Medical Advice: 13 of 13 Models Caved in Study #Shorts"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "20261228-1501-google-adds-guardrails-so-gemini-won-t-w",
+    "topic": "Google adds guardrails so Gemini won't weaken cryptography",
+    "format": "how_it_works",
+    "angle": "Explain how encryption protects everyday data (messages, banking logins, saved passwords) using a padlock analogy, then show why an AI that could help break or weaken that lock is a real safety concern. The viewer learns that Google is choosing to restrict what Gemini will do in this area, and why tech companies sometimes limit their own AI.",
+    "narration": "Google just told its own AI: don't pick locks. Encryption is a padlock for your data. It scrambles messages and passwords until the right key arrives. Imagine you're logging into your bank. A weakened padlock could expose that login. Google made its policy explicit: no using Gemini to weaken cryptography. It's now updating its latest models, starting with Carbon and Neon, to block it. Breaking widely used locks? Blocked. Moving code to post-quantum, future-ready locks? Still allowed. Why? Google cites talks with defenders and the U.S. government. This follows worries sparked by Anthropic and OpenAI research on weaknesses, which they said isn't an immediate public threat. Should AI companies limit their own AI? Yes or no? Even AI gets told: hands off the lock.",
+    "sources": [
+      "https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/",
+      "https://en.wikipedia.org/wiki/Cryptography"
     ]
   }
 ]
