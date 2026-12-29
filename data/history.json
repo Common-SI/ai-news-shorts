@@ -113,6 +113,20 @@
     "sources": [
       "https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/",
       "https://en.wikipedia.org/wiki/Cryptography"
+    ],
+    "youtube_id": "a-9iMKvicVM",
+    "title": "Gemini Cryptography Guardrails Explained #Shorts"
+  },
+  {
+    "date": "2026-12-29",
+    "id": "20261229-0205-ai-squeezing-junior-programmers-and-crea",
+    "topic": "AI squeezing junior programmers and creating new security work",
+    "format": "real_world",
+    "angle": "Walk through a junior programmer's day in 2027: fewer entry-level tasks as AI writes basic code, but more demand for people who can find and patch the security holes AI creates. Viewers learn why entry-level tech skills are shifting and which skills to build instead.",
+    "narration": "Junior programmers are getting squeezed. Here's what 2027 could look like. Imagine you're a junior programmer. MIT and Microsoft research found tech firms using AI tools hired far fewer juniors. Senior hiring held up, though. Meanwhile, security flaws surged: nearly 19,000 so far this December, versus about 5,400 a year earlier. Someone must rank the urgent holes and patch, meaning fix, them, while attackers use AI too. So the work could shift: less entry-level coding, more fixing flaws. Security skills could pay off. Information security analyst jobs are projected to grow 21% over the next decade, versus 3% for all jobs. Would you switch to security? Yes or no? Squeezed in one lane, wanted in another.",
+    "sources": [
+      "https://techcrunch.com/2026/12/28/ais-gift-to-workers-in-2027-could-be-more-security-holes-to-patch/",
+      "https://en.wikipedia.org/wiki/Build_automation"
     ]
   }
 ]
