@@ -127,6 +127,20 @@
     "sources": [
       "https://techcrunch.com/2026/12/28/ais-gift-to-workers-in-2027-could-be-more-security-holes-to-patch/",
       "https://en.wikipedia.org/wiki/Build_automation"
+    ],
+    "youtube_id": "fJv_xTZurhk",
+    "title": "Junior Programmer Jobs in 2027: AI's Squeeze #Shorts"
+  },
+  {
+    "date": "2026-12-29",
+    "id": "20261229-1501-sony-playstation-privacy-policy-adds-ai",
+    "topic": "Sony PlayStation privacy policy adds AI training rules with no dedicated opt-out",
+    "format": "real_world",
+    "angle": "Imagine you're a gamer who has had a PlayStation account for years. A privacy-policy update says Sony can use data it automatically collects to train its AI, and you can't opt out. Walk through what data a console account collects, what 'training an AI' means in plain terms, and the three settings or habits a viewer can check today. Hedge the reporting: Verge reports Sony may have been using this data for months, before users were told.",
+    "narration": "Sony's new policy says it may use your PlayStation data to train AI. The updated privacy policy says Sony may use personal information to train AI and machine learning models. There's no dedicated opt-out. Imagine you've played for years. Voice messages and gameplay recordings count as personal information. The policy doesn't say which data would be used for training. Training AI? Showing software many examples so it learns patterns. Before, Sony's US policy covered only interfaces and game performance. Now it adds AI. Sony hasn't confirmed if your data's already used, or why many emails arrived nearly three months after the policy took effect. Check device data, Chat Transcription voice, and social sharing settings today. Not an AI opt-out, but they're Sony's controls. Would you keep playing? Yes or no? Is your data training Sony's AI? Sony hasn't said.",
+    "sources": [
+      "https://www.notebookcheck.net/New-PlayStation-Privacy-Policy-lets-Sony-train-AI-on-personal-data-with-no-opt-out.1488073.0.html",
+      "https://en.wikipedia.org/wiki/Sony_Interactive_Entertainment"
     ]
   }
 ]
