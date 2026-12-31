@@ -154,6 +154,20 @@
     "narration": "Blackboard reportedly took systems offline following a security breach. TechRadar reports the online learning giant was forced to take systems offline. The headline gives no details on the breach, so we won't guess. Imagine a paper due tonight, and your course page won't load. If your platform is down, you may not be able to log in or upload. Ask your instructor about the deadline. Work saved only online may be unreachable. A local copy is yours. Check your school's official status page. Beware \"urgent\" emails: phishing means fake messages stealing logins. Do you save local copies? Yes or no? Because when platforms go dark, your copy doesn't.",
     "sources": [
       "https://en.wikipedia.org/wiki/Blackboard_Learn"
+    ],
+    "youtube_id": "Z4JnwSYJNTA",
+    "title": "Blackboard Systems Offline After Breach: What Students Can Do #Shorts"
+  },
+  {
+    "date": "2026-12-31",
+    "id": "20261231-0119-google-pulls-pixel-camera-coach-ai-featu",
+    "topic": "Google pulls Pixel Camera Coach AI feature",
+    "format": "myth_vs_fact",
+    "angle": "Myth: an AI feature you buy a phone for will always be there. Fact: Google is scrapping Camera Coach, a feature it hyped at the Pixel 10 launch, and automatically removing it. Viewers learn to check whether an AI feature is a core function or an experiment before they rely on it.",
+    "narration": "Google is deleting a Pixel AI feature it hyped. Camera Coach, the AI photo helper from the Pixel 10 launch, will be removed January 31st, 2027. Myth: an AI feature on your phone stays forever. Fact: Google will remove Camera Coach automatically, no action needed. Google told Android Authority it's due to limited use. It's the second Pixel 10 AI launch feature pulled, after Daily Hub. Imagine you sell crafts online and lean on its angle tips. The button disappears, but your photos stay. Core feature or experiment? The Verge calls this mostly a software demo. Would you buy a phone for one AI feature? Yes or no? Google is pulling a hyped AI feature. Check yours before you rely on it.",
+    "sources": [
+      "https://www.theverge.com/tech/1063485/google-pixel-ai-removes-camera-coach-feature",
+      "https://en.wikipedia.org/wiki/Pixel_10"
     ]
   }
 ]
