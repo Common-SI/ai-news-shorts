@@ -181,6 +181,19 @@
     "narration": "The NSA has issued a rare public warning about AI. PBS reports it's about AI's threat to digital security. When an agency rarely speaks up publicly, that's worth listening to. Imagine you're a freelance designer getting a perfect-looking client message. AI can help make convincing fakes. Here are general basics, not NSA instructions. Install updates on your phone and laptop. Use long, unique passwords. Turn on two-factor login: a second proof it's you. Old habit: click fast. Safer habit: pause, verify, then reply. Do you use two-factor login? Yes or no? Rare NSA warning. Is your phone ready?",
     "sources": [
       "https://news.google.com/rss/articles/CBMirgFBVV95cUxPWmdNSTRmNG9VU1YyN0I3dUVZTUV6VHBYdlpLTzFDMVp2YnR2V1JDMWMwaURlTl9aOTlMaFV6X2k4QU83ZEt5LXd6ZHdaTnd5VEZSQUhXR01pbjdYbGJRZEhnY0pKSTk3bG1kcWVSaTVNc0FsdVRFQ3dOSmV3VG44cXdrSk9oZm1OVjRoblR1M2xPZUhKMWFIVjdOMkdfLWFsT1ZBQkNQNnY2eWFvVVE?oc=5"
+    ],
+    "youtube_id": "twuYTRJU-Sw",
+    "title": "NSA AI Warning: Rare Alert + 4 Simple Steps #Shorts"
+  },
+  {
+    "date": "2027-01-01",
+    "id": "20270101-1500-ai-can-do-math-but-can-it-teach-it",
+    "topic": "AI can do math, but can it teach it?",
+    "format": "versus",
+    "angle": "Compare an AI tutor with a human tutor on the same math problem. Show where AI explains steps well (instant feedback, unlimited patience) and where it struggles (spotting a student's misconception, knowing when a wrong answer is close to right). Clear winner for each use case: homework checking and practice drills for the AI, diagnosing why a student is stuck for the human teacher. Viewers learn how to use AI as a study partner without letting it do the thinking.",
+    "narration": "AI can solve math. Can it actually teach it? Intelligent tutoring systems aim to imitate human tutors, giving instant, customized feedback. Imagine you add fractions by adding tops and bottoms. Round one, AI: it can give instant, step-by-step help any time you ask. Round two, teacher: a good one can often spot the misconception behind your mistake. AI may miss it. One way to split it: AI for homework checks and drills. Teachers for why you're stuck. Try first. Then ask AI to check your steps, not give answers. Would you let AI check your math homework? Yes or no? AI does the math. Who teaches the why?",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Intelligent_tutoring_system"
     ]
   }
 ]
