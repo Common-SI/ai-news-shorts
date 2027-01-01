@@ -40,23 +40,28 @@ def script_short(cfg, args, history):
     if args.topic:
         cand = {"source": "manual", "title": args.topic, "signal": "manual", "context": [], "urls": []}
         recent_fmts = [h.get("format") for h in history[-2:]]
-        fmt = next((f for f in cfg["formats"] if f not in recent_fmts), "news_flash")
-        attempts = [({"topic": args.topic, "angle": args.topic, "format": fmt, "background_query": args.topic,
-                      "why": "chosen by you"}, cand)]
-    elif "ai_challenge" in cfg.get("mix", []) and (history[-1].get("format") if history else "") != "ai_challenge":
-        recent = [h["topic"] for h in history if h.get("format") == "ai_challenge"]
-        pick, cand, grounding = brain.pick_challenge(cfg, recent)
-        script = brain.write_script(cfg, pick, cand, grounding, refs_text)
-        if cfg["llm"].get("fact_check", True):
-            script = brain.fact_check(cfg, script, grounding)
-        return pick, cand, script, []
-    else:
-        cands = trends.collect_candidates(cfg)
-        recent = since(history, cfg["trends"]["avoid_repeat_days"])
-        picks = brain.pick_topics(cfg, cands, [h["topic"] for h in recent],
-                                  [h.get("format") for h in history[-4:] if h.get("format")], refs_text=refs_text)
-        attempts = [(p, cands[p["index"]]) for p in picks if 0 <= p.get("index", -1) < len(cands)]
+        fmt = next((f for f in cfg["formats"] if f not in recent_fmts and f != "ai_challenge"), "news_flash")
+        return run_attempts(cfg, [({"topic": args.topic, "angle": args.topic, "format": fmt,
+                                    "background_query": args.topic, "why": "chosen by you"}, cand)], refs_text)
+    last_fmt = history[-1].get("format") if history else ""
+    if "ai_challenge" in cfg.get("mix", []) and last_fmt != "ai_challenge":
+        try:
+            recent = [h["topic"] for h in history if h.get("format") == "ai_challenge"]
+            pick, cand, grounding = brain.pick_challenge(cfg, recent)
+            script = brain.write_script(cfg, pick, cand, grounding, refs_text)
+            if cfg["llm"].get("fact_check", True):
+                script = brain.fact_check(cfg, script, grounding)
+            return pick, cand, script, []
+        except Exception as e:
+            log(f"AI challenge failed ({e}); making a news Short instead")
+    cands = trends.collect_candidates(cfg)
+    recent = since(history, cfg["trends"]["avoid_repeat_days"])
+    picks = brain.pick_topics(cfg, cands, [h["topic"] for h in recent],
+                              [h.get("format") for h in history[-4:] if h.get("format")], refs_text=refs_text)
+    return run_attempts(cfg, [(p, cands[p["index"]]) for p in picks if 0 <= p.get("index", -1) < len(cands)], refs_text)
 
+
+def run_attempts(cfg, attempts, refs_text):
     for pick, cand in attempts:
         try:
             grounding, sources = trends.grounding_for(cand, pick.get("background_query") or pick["topic"])

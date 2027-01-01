@@ -252,9 +252,18 @@ Return JSON only: {{"task": "<short task name>", "prompt": "<the exact prompt to
     global _client
     _client = _client or anthropic.Anthropic()
     model = cfg["llm"]["model"]
-    msg = _client.messages.create(model=model, max_tokens=700, messages=[{"role": "user", "content": c["prompt"]}])
-    budget.record_call(model, msg.usage)
-    answer = "".join(b.text for b in msg.content if b.type == "text").strip()
+    answer = ""
+    for attempt in range(2):
+        msg = _client.messages.create(model=model, max_tokens=2500,
+                                      system="Answer directly and concretely. Keep it under 250 words.",
+                                      messages=[{"role": "user", "content": c["prompt"]}])
+        budget.record_call(model, msg.usage)
+        answer = "".join(b.text for b in msg.content if b.type == "text").strip()
+        if len(answer) > 80:
+            break
+        log(f"AI answer was empty/too short (stop_reason={msg.stop_reason}); retrying")
+    if len(answer) <= 80:
+        raise RuntimeError("AI challenge produced no usable answer")
     log(f"AI challenge: {c['task']}")
     pick = {"topic": f"I asked AI to {c['task']}", "format": "ai_challenge", "angle": c.get("hook", c["task"]),
             "background_query": None, "why": "relatable 'I asked AI' format (matches viral pattern)"}
