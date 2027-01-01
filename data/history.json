@@ -194,6 +194,17 @@
     "narration": "AI can solve math. Can it actually teach it? Intelligent tutoring systems aim to imitate human tutors, giving instant, customized feedback. Imagine you add fractions by adding tops and bottoms. Round one, AI: it can give instant, step-by-step help any time you ask. Round two, teacher: a good one can often spot the misconception behind your mistake. AI may miss it. One way to split it: AI for homework checks and drills. Teachers for why you're stuck. Try first. Then ask AI to check your steps, not give answers. Would you let AI check your math homework? Yes or no? AI does the math. Who teaches the why?",
     "sources": [
       "https://en.wikipedia.org/wiki/Intelligent_tutoring_system"
-    ]
+    ],
+    "youtube_id": "iSQ-smeHN-8",
+    "title": "AI Tutor vs Human Tutor: Who Teaches Math Better? #Shorts"
+  },
+  {
+    "date": "2027-01-01",
+    "id": "20270101-1851-i-asked-ai-to-plan-a-3-day-trip-on-300",
+    "topic": "I asked AI to plan a 3-day trip on $300",
+    "format": "ai_challenge",
+    "angle": "I gave AI $300 and three days, and it planned a whole trip down to the last dollar.",
+    "narration": "I gave Claude a $300 budget and three days. Claude is an AI assistant from Anthropic. Here's my exact prompt. One person, a strict three hundred dollar total, covering transport, food, and activities. Then the hard part: an hour-by-hour schedule, a cost for every item, and a running total. Imagine you're a student with one free weekend. You can't afford a guess. Vague ask: plan a cheap trip. Specific ask: every item priced, total tracked. Only one you can check. Could you plan three days on three hundred dollars? Yes or no? Three days, three hundred dollars, one AI.",
+    "sources": []
   }
 ]
