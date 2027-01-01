@@ -59,9 +59,20 @@ async def _edge(text, out_path, voice, rate):
     return words
 
 
-def edge(text, out_path, cfg):
+def edge(text, out_path, cfg, attempts=4):
+    import time
     v = cfg["voice"]
-    return asyncio.run(_edge(text, out_path, v["edge_voice"], v.get("edge_rate", "+0%")))
+    for i in range(attempts):
+        try:
+            words = asyncio.run(_edge(text, out_path, v["edge_voice"], v.get("edge_rate", "+0%")))
+            if words:
+                return words
+            raise RuntimeError("no word timings returned")
+        except Exception as e:
+            if i == attempts - 1:
+                raise
+            log(f"Edge TTS attempt {i + 1} failed ({type(e).__name__}); retrying")
+            time.sleep(5 * (i + 1))
 
 
 def synthesize(text, out_path, cfg):

@@ -36,6 +36,9 @@ trends:
 viral_refs:
   queries: ["AI news", "new AI tool", "tech news", "ChatGPT", "AI for students"]
 
+# Content mix: runs alternate between a news Short and an 'I asked AI…' Short
+mix: [news, ai_challenge]
+
 # Shorts rotate through these formats so the channel never looks template-made
 formats:
   news_flash:   "Breaking news in plain English: what happened, why it matters to the viewer, what happens next."
@@ -44,9 +47,10 @@ formats:
   how_it_works: "Explain how the technology actually works with one everyday analogy (e.g. 'it's like autocomplete on steroids')."
   myth_vs_fact: "Bust a common misconception about this news, then show the real facts."
   before_after: "Show life before vs after this change, with sourced numbers where available."
+  ai_challenge: "'I asked AI to…': show the exact prompt as an on-screen card, reveal the best parts of the AI's REAL answer (quote it accurately), then give an honest verdict: what's impressive and what's missing. Say it was Claude. Never invent parts of the answer."
 
 content:
-  target_seconds: 35            # Shorts: 30–40s keeps completion rate high
+  target_seconds: 32            # Shorts: 25–35s keeps completion rate high
   long_target_minutes: 7        # weekly recap video
   words_per_second: 2.6
   style: >
@@ -81,7 +85,7 @@ voice:
   elevenlabs_voice_id: "21m00Tcm4TlvDq8ikWAM"   # pick an energetic voice from your ElevenLabs Voice Library
   elevenlabs_model: eleven_flash_v2_5
   edge_voice: en-US-AndrewMultilingualNeural
-  edge_rate: "+10%"
+  edge_rate: "+15%"
 
 footage:
   fallback_query: "technology abstract"

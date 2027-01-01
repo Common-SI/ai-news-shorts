@@ -64,7 +64,7 @@ def pick_topics(cfg, candidates, recent_topics, recent_formats, k=3, refs_text="
     for i, c in enumerate(candidates):
         ctx = " | ".join(c["context"])[:220]
         lines.append(f"[{i}] ({c['source']}, {c['signal']}) {c['title']}" + (f" — {ctx}" if ctx else ""))
-    formats = "\n".join(f"- {k}: {v}" for k, v in cfg["formats"].items())
+    formats = "\n".join(f"- {k}: {v}" for k, v in cfg["formats"].items() if k != "ai_challenge")
     user = f"""Audience: {cfg['channel']['audience']}
 
 Fresh news candidates:
@@ -80,6 +80,11 @@ Available formats:
 
 Rules:
 - Only AI, technology or education stories. Skip celebrity, sports, entertainment and general news.
+- STRONGLY prefer stories about products that hundreds of millions of people use every day: ChatGPT, Google
+  (Search, Gmail, Gemini, Android), Apple (iPhone, Siri), Samsung, WhatsApp, Instagram, TikTok, YouTube,
+  Netflix, Windows, Amazon, Tesla. Best angles: saves you money or time, a free tool, a hidden feature, a scam
+  or privacy warning, jobs and school. AVOID government regulation, court cases, enterprise software, security
+  research and foreign-country policy unless it clearly changes an ordinary viewer's day.
 - Skip anything touching: {"; ".join(cfg['content']['banned_topics'])}.
 - Prefer stories that affect ordinary people (students, workers, parents, teachers, phone users) and that
   you can explain with generic stock footage (no specific person's face or brand logo needed).
@@ -148,15 +153,17 @@ Return JSON only:
  "headline": "<top-of-screen banner, max 4 words, e.g. 'AI NEWS: TUTORS'>",
  "segments": [{{"text": "...", "broll": "...", "onscreen": "..."}}],
  "hook_options": ["<alternative hook 1>", "<alternative hook 2>"],
- "youtube_title": "<max 60 chars: the keyword people search (e.g. 'ChatGPT', 'AI tutor') in the first 3 words,
-   plus curiosity or a number; honest — the video must deliver what the title promises>",
+ "youtube_title": "<max 50 chars, written like the top viral Shorts, not a news headline: curiosity or emotion
+   first ('AI Just Made Homework Useless? 🤯', 'Never Ask ChatGPT This 😬', 'Google Quietly Changed This'),
+   the keyword people search (AI, ChatGPT, iPhone, Google...) but only brands the video is really about,
+   at most 1 emoji at the end, no colons, must be honest to what the video shows>",
  "youtube_description": "<line 1 repeats the main keyword + what happened; line 2 why it matters to you;
    line 3 the comment question; line 4 'Follow for daily AI & tech news in under a minute.'>",
  "tags": ["12-15 lowercase tags: exact product/company names, the topic, 'ai news', 'tech news', 'ai tools',
    'artificial intelligence', plus 2-3 long-tail phrases people search"],
  "instagram_caption": "<hook line + 2 lines of value + the question + 'Follow for daily AI news' +
    8-12 hashtags mixing broad (#ai #technology) and specific (#chatgpt #edtech)>",
- "hashtags": ["#Shorts first, then 2-4 specific hashtags; YouTube shows the first 3 above the title"],
+ "hashtags": ["#Shorts first, then #AI and 2-3 specific ones like #ChatGPT #iPhone #TechTips; YouTube shows the first 3 above the title"],
  "pinned_comment": "<a comment to pin: the question again + one extra fact from the sources>"
 }}"""
     return _ask_json(cfg, SYSTEM_STRATEGIST.format(niche=cfg["channel"]["niche"]), user, 6000,
@@ -228,3 +235,30 @@ Return JSON only:
     if len(script.get("segments", [])) < 10:
         raise ValueError("Weekly recap script too short")
     return script
+
+
+def pick_challenge(cfg, recent_topics):
+    """'I asked AI…' video: pick a relatable task, really run it, return the real answer as source material."""
+    user = f"""Pick ONE everyday task to give an AI assistant for a viral "I asked AI to…" Short.
+Audience: {cfg['channel']['audience']}
+It must be relatable, visual to describe, and give a satisfying result in one reply, e.g.: plan a $50 weekly
+grocery list, rewrite a rude text politely, explain taxes like I'm 10, plan a 3-day trip on $300, prep me for a
+job interview question, make a study plan for finals, write a funny excuse to skip a meeting.
+No medical, legal or financial-investment advice. Don't repeat: {json.dumps(recent_topics[-30:])}
+Return JSON only: {{"task": "<short task name>", "prompt": "<the exact prompt to send, max 60 words>",
+"hook": "<a scroll-stopping first line for the video>"}}"""
+    c = _ask_json(cfg, "You plan viral, genuine AI-demo Shorts.", user, 800,
+                  model=cfg["llm"].get("pick_model"), required=("task", "prompt"))
+    global _client
+    _client = _client or anthropic.Anthropic()
+    model = cfg["llm"]["model"]
+    msg = _client.messages.create(model=model, max_tokens=700, messages=[{"role": "user", "content": c["prompt"]}])
+    budget.record_call(model, msg.usage)
+    answer = "".join(b.text for b in msg.content if b.type == "text").strip()
+    log(f"AI challenge: {c['task']}")
+    pick = {"topic": f"I asked AI to {c['task']}", "format": "ai_challenge", "angle": c.get("hook", c["task"]),
+            "background_query": None, "why": "relatable 'I asked AI' format (matches viral pattern)"}
+    cand = {"source": "ai_challenge", "title": c["task"], "signal": "live AI test", "context": [c["prompt"]], "urls": []}
+    grounding = (f"THE EXACT PROMPT WE GAVE THE AI (Claude by Anthropic):\n{c['prompt']}\n\n"
+                 f"THE AI'S REAL, UNEDITED ANSWER:\n{answer}")
+    return pick, cand, grounding

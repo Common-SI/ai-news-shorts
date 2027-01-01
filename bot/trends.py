@@ -54,6 +54,8 @@ def rss(url, source, max_age_hours=36, limit=25):
 
 
 def google_news(query, max_age_hours=36):
+    import time
+    time.sleep(2)  # Google News rate-limits bursts from cloud servers
     q = urllib.parse.quote(f"{query} when:2d")
     return rss(f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en",
                f"google_news:{query}", max_age_hours, limit=10)

@@ -43,6 +43,13 @@ def script_short(cfg, args, history):
         fmt = next((f for f in cfg["formats"] if f not in recent_fmts), "news_flash")
         attempts = [({"topic": args.topic, "angle": args.topic, "format": fmt, "background_query": args.topic,
                       "why": "chosen by you"}, cand)]
+    elif "ai_challenge" in cfg.get("mix", []) and (history[-1].get("format") if history else "") != "ai_challenge":
+        recent = [h["topic"] for h in history if h.get("format") == "ai_challenge"]
+        pick, cand, grounding = brain.pick_challenge(cfg, recent)
+        script = brain.write_script(cfg, pick, cand, grounding, refs_text)
+        if cfg["llm"].get("fact_check", True):
+            script = brain.fact_check(cfg, script, grounding)
+        return pick, cand, script, []
     else:
         cands = trends.collect_candidates(cfg)
         recent = since(history, cfg["trends"]["avoid_repeat_days"])
@@ -128,20 +135,28 @@ def make_video(cfg, args):
     audio_dur = render.duration(work / "voice.mp3")
     seg_times = voice.segment_times(segments, words, audio_dur)
 
-    # 2) Footage — one clip per segment, no repeats
-    used, clips, credits = set(), [], []
-    for i, (seg, (s, e)) in enumerate(zip(segments, seg_times)):
-        clip = footage.get_clip([seg.get("broll"), script.get("topic"), cfg["footage"]["fallback_query"]],
-                                work / f"src_{i:02d}.mp4", used, e - s, portrait=not is_long)
-        clips.append(clip)
-        if clip:
-            credits.append(f"{clip['by']} ({clip['url']})")
+    # 2) Footage — a new clip every ~3 s (fast cuts keep viewers watching), no repeats
+    import math
+    used, clips, credits, cut_times = set(), [], [], []
+    max_shot = 4.0 if is_long else 3.0
+    for i, (seg, (s0, e0)) in enumerate(zip(segments, seg_times)):
+        n = max(1, math.ceil((e0 - s0) / max_shot))
+        step = (e0 - s0) / n
+        for j in range(n):
+            a, b = s0 + j * step, s0 + (j + 1) * step
+            broll = seg.get("broll") or script.get("topic")
+            queries = [broll, f"{broll} close up" if j else None, script.get("topic"), cfg["footage"]["fallback_query"]]
+            clip = footage.get_clip(queries, work / f"src_{i:02d}_{j}.mp4", used, b - a, portrait=not is_long)
+            clips.append(clip)
+            cut_times.append((a, b))
+            if clip:
+                credits.append(f"{clip['by']} ({clip['url']})")
 
     # 3) Captions, banner, comparison cards → render
     cards = [(s, e, seg.get("onscreen")) for seg, (s, e) in zip(segments, seg_times) if seg.get("onscreen")]
     captions.build_ass(words, work / "captions.ass", cfg, layout, headline=script.get("headline"),
                        cards=cards, total=seg_times[-1][1])
-    render.render(work, clips, seg_times, work / "voice.mp3", work / "captions.ass", cfg, work / "video.mp4", layout)
+    render.render(work, clips, cut_times, work / "voice.mp3", work / "captions.ass", cfg, work / "video.mp4", layout)
     if is_long:
         render.thumbnail(work / "base.mp4", script.get("thumbnail_text") or script.get("headline", "AI NEWS"),
                          work / "thumbnail.jpg")
