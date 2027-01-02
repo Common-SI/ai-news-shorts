@@ -205,6 +205,19 @@
     "format": "ai_challenge",
     "angle": "I gave AI $300 and three days, and it planned a whole trip down to the last dollar.",
     "narration": "I gave Claude a $300 budget and three days. Claude is an AI assistant from Anthropic. Here's my exact prompt. One person, a strict three hundred dollar total, covering transport, food, and activities. Then the hard part: an hour-by-hour schedule, a cost for every item, and a running total. Imagine you're a student with one free weekend. You can't afford a guess. Vague ask: plan a cheap trip. Specific ask: every item priced, total tracked. Only one you can check. Could you plan three days on three hundred dollars? Yes or no? Three days, three hundred dollars, one AI.",
-    "sources": []
+    "sources": [],
+    "youtube_id": "aWAAH5X0aHw",
+    "title": "I Gave Claude AI a $300 Budget and 3 Days \u2708\ufe0f #Shorts"
+  },
+  {
+    "date": "2027-01-02",
+    "id": "20270102-0119-5-phone-scams-for-2027-fake-delivery-mes",
+    "topic": "5 phone scams for 2027: fake delivery messages and family impersonation",
+    "format": "real_world",
+    "angle": "Walk through one ordinary morning: a 'missed delivery' text and a panicked call that sounds like a family member. Show the 'stop, check, reject' habit that stops each scam and what to do in the first 60 seconds. Viewers learn how these scams are built and how to pause before they act.",
+    "narration": "Your morning could start with two scams. Yahoo Tech's 2027 scam list includes fake delivery emails and family impersonation. Imagine you're a nursing student. A text says: missed delivery, tap here. Stop: don't tap. Check: open the courier's app yourself. Reject: delete and report it. Then imagine a panicked voice claims to be your cousin, begging for money. Stop. Hang up. Check their saved number. Reject the rush. Scammers want speed. You want a pause. AI can make personalized phishing cheap. Which would fool you: the text or the call? Two scams, one morning, and one pause can beat both.",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Phishing"
+    ]
   }
 ]
